@@ -19,9 +19,9 @@ import time
 VIDEO_DIR = "/kaggle/input/ucf101/UCF101/UCF-101/BasketballDunk"
 CHECKPOINT_DIR = "/kaggle/working/"
 OUTPUT_DIR = "/kaggle/working/"
-NUM_FRAMES = 16  # frames per video
+NUM_FRAMES = 8 #increase only if you got high computation resources  # frames per video
 BATCH_SIZE = 1
-EPOCHS = 10
+EPOCHS = 50
 LEARNING_RATE = 1e-4
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 IMAGE_SIZE = 224  # For ResNet input
@@ -66,10 +66,10 @@ class VideoDataset(Dataset):
 # Model Definition
 # -----------------------------
 class VideoToImageModel(nn.Module):
-    def __init__(self, embedding_dim=2048, output_channels=3, image_size=224):
+    def __init__(self, embedding_dim=512, output_channels=3, image_size=224):
         super(VideoToImageModel, self).__init__()
         # Encoder
-        resnet = models.resnet50(pretrained=True)
+        resnet = models.resnet18(pretrained=True)
         self.encoder = nn.Sequential(*list(resnet.children())[:-1])  # Remove last FC
         self.embedding_dim = embedding_dim
         
@@ -161,12 +161,14 @@ def train():
     
         avg_loss = epoch_loss / len(dataloader)
         print(f"Epoch [{epoch+1}/{EPOCHS}], Loss: {avg_loss:.4f}")
-        print(time.ctime(time.time()) [10:-4])
+        print("Time: ",time.ctime(time.time()) [10:-4])
         
     
         # Save checkpoint
-        checkpoint_path = os.path.join(CHECKPOINT_DIR, f"checkpoint_epoch_{epoch}.pth")
-        save_checkpoint(model, optimizer, epoch, avg_loss, checkpoint_path)
+        checkpoint_list=[48, 49 , 50]
+        if epoch in checkpoint_list:
+            checkpoint_path = os.path.join(CHECKPOINT_DIR, f"checkpoint_epoch_{epoch}.pth")
+            save_checkpoint(model, optimizer, epoch, avg_loss, checkpoint_path)
     
         # Save reconstructed image after this epoch
         model.eval()
